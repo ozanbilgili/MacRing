@@ -125,12 +125,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case "ring": ring.openSticky(.actions([]))
             case "clipboard": ring.openSticky(.clipboard(0))
             case "settings": SettingsWindowController.shared.show()
-            case "status": writeStatus()
-            case "debug": DebugTools.handle(url)
+            // Teşhis yolları dışarıdan (web sayfası, başka uygulama) tetiklenebilir; arayüze basabildikleri için
+            // yalnız elle açılınca çalışır: defaults write com.ozanbilgili.macring debugURLs -bool true
+            case "status" where Self.debugURLsEnabled: writeStatus()
+            case "debug" where Self.debugURLsEnabled: DebugTools.handle(url)
             default: break
             }
         }
     }
+
+    private static var debugURLsEnabled: Bool { UserDefaults.standard.bool(forKey: "debugURLs") }
 
     /// Çalışan uygulamanın durumunu dosyaya yazar (teşhis için: macring://status).
     private func writeStatus() {
